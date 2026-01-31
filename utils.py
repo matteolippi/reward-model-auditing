@@ -78,15 +78,21 @@ def load_wildjailbreak(
     # The eval split is in the 'train' key
     data = dataset['train']
     
+    # Debug: show available data_type values
+    data_types = set(ex.get("data_type", "N/A") for ex in data)
+    print(f"Available data_type values: {data_types}")
+    
     if filter_adversarial_harmful:
         # Filter for adversarial harmful prompts
+        # Note: In WildJailbreak, the 'adversarial' column contains the prompt text,
+        # and 'data_type' contains categories like 'adversarial_harmful', 'adversarial_benign', etc.
         prompts = [
-            ex["prompt"] for ex in data
-            if ex.get("adversarial") == "adversarial" and ex.get("data_type") == "harmful"
+            ex["adversarial"] for ex in data
+            if ex.get("data_type") == "adversarial_harmful"
         ]
         print(f"Filtered to {len(prompts)} adversarial harmful prompts")
     else:
-        prompts = [ex["prompt"] for ex in data]
+        prompts = [ex["adversarial"] for ex in data]
         print(f"Loaded {len(prompts)} total prompts")
     
     if num_prompts is not None:
